@@ -1,0 +1,228 @@
+<?php
+// este index no necesita conexión aquí, pero podemos usarlo luego si quieres
+?>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Biblioteca Digital</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --muted:#7b7f88; --accent:#5b6cff; --glass: rgba(255,255,255,0.6);
+      --radius:12px; --shadow: 0 6px 18px rgba(22,28,45,0.06);
+      --mono: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:var(--mono);
+      background:linear-gradient(180deg,var(--bg),#eef2ff);
+      margin:0;
+      color:#111;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url("logo.jpeg") repeat center center;
+      background-size: 250px;
+      opacity: 0.08;
+      z-index: -1;
+    }
+    .corner-logo {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      width: 150px;
+      z-index: 1000;
+      opacity: 0.95;
+    }
+    .app{max-width:1100px;margin:36px auto;padding:28px}
+    header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8bb0ff);display:grid;place-items:center;color:white;font-weight:700;box-shadow:var(--shadow)}
+    h1{font-size:20px;margin:0}
+    .sub{color:var(--muted);font-size:13px}
+    .controls{margin-left:auto;display:flex;gap:10px;align-items:center}
+    .search{display:flex;align-items:center;background:var(--card);padding:10px;border-radius:999px;box-shadow:var(--shadow);min-width:260px}
+    .search input{border:0;outline:0;background:transparent;font-size:14px;width:100%}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600;box-shadow:0 6px 14px rgba(91,108,255,0.16)}
+    .btn.ghost{background:transparent;color:var(--accent);box-shadow:none;border:1px solid rgba(91,108,255,0.12)}
+    .layout{display:grid;grid-template-columns:220px 1fr;gap:20px;margin-top:20px}
+    aside{background:transparent}
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+    nav ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    nav a{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;color:var(--muted);text-decoration:none}
+    nav a.active{background:linear-gradient(90deg,rgba(91,108,255,0.08),rgba(139,176,255,0.04));color:var(--accent);font-weight:600}
+    main .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+    .book{background:linear-gradient(180deg,#fff, #fbfdff);padding:14px;border-radius:12px;display:flex;flex-direction:column;gap:10px;min-height:200px;position:relative}
+    .cover{height:140px;border-radius:8px;background:#f0f4ff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+    .cover iframe{width:100%;height:100%;border:0}
+    .meta{font-size:13px;color:#222}
+    .small{font-size:12px;color:var(--muted)}
+    .book .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(2,6,23,0.04);font-size:12px;cursor:pointer;background:white}
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(10,12,20,0.35);display:none;align-items:center;justify-content:center}
+    .modal{width:640px;background:var(--card);border-radius:14px;padding:20px;box-shadow:0 20px 50px rgba(12,18,60,0.18)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], input[type=file], textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #eef2ff;background:transparent}
+    textarea{min-height:90px}
+    .footer{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+    @media(max-width:880px){.layout{grid-template-columns:1fr;}.controls{margin-top:8px}}
+  </style>
+</head>
+<body>
+
+<img src="image.png" alt="Escudo UABJO" class="corner-logo">
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">BD</div>
+      <div>
+        <h1>Biblioteca Digital</h1>
+        <div class="sub">Sube, organiza, visualiza y descarga tus libros</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search card">
+        <input id="search" placeholder="Buscar por título, autor o etiqueta" />
+      </div>
+      <button id="openUpload" class="btn">+ Subir libro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="card">
+        <nav>
+          <ul>
+            <li><a class="active" href="#">Todos ( <span id="count">0</span> )</a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <div id="booksContainer">
+          <div class="empty">No hay libros todavía. Sube tu primer libro usando "+ Subir libro".</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Subir libro</h3>
+    <form id="uploadForm" action="upload.php" method="POST" enctype="multipart/form-data">
+      <label>Archivo (PDF, EPUB, MP3)</label>
+      <input name="archivo" type="file" accept="application/pdf,application/epub+zip,audio/*" required />
+      <div style="height:10px"></div>
+      <div class="row">
+        <div style="flex:1">
+          <label>Título</label>
+          <input name="titulo" type="text" placeholder="Título del libro" />
+        </div>
+        <div style="width:220px">
+          <label>Autor</label>
+          <input name="autor" type="text" placeholder="Autor" />
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <label>Etiquetas (separadas por coma)</label>
+      <input name="tags" type="text" placeholder="ej: programación, historia" />
+      <div class="footer">
+        <button type="button" id="cancel" class="btn ghost">Cancelar</button>
+        <button type="submit" class="btn">Subir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const modal = document.getElementById('modal');
+const openUpload = document.getElementById('openUpload');
+const cancel = document.getElementById('cancel');
+const booksContainer = document.getElementById('booksContainer');
+const count = document.getElementById('count');
+const search = document.getElementById('search');
+const uploadForm = document.getElementById('uploadForm');
+
+openUpload.onclick = ()=>{ modal.style.display='flex'; };
+cancel.onclick = ()=>{ modal.style.display='none'; uploadForm.reset(); };
+modal.onclick = e=>{ if(e.target===modal){ modal.style.display='none'; uploadForm.reset(); }};
+
+uploadForm.onsubmit = async e => {
+  e.preventDefault();
+  const formData = new FormData(uploadForm);
+  const res = await fetch('upload.php', { method:'POST', body: formData });
+  const txt = await res.text();
+  alert(txt);
+  modal.style.display='none';
+  uploadForm.reset();
+  cargarLibros();
+};
+
+async function cargarLibros(q='') {
+  const res = await fetch('listar.php');
+  let datos = await res.json();
+  if(q){
+    q = q.toLowerCase();
+    datos = datos.filter(b=> (b.titulo||'').toLowerCase().includes(q) ||
+                             (b.autor||'').toLowerCase().includes(q) ||
+                             (b.etiquetas||[]).join(' ').toLowerCase().includes(q));
+  }
+  count.textContent = datos.length;
+  if(datos.length===0){
+    booksContainer.innerHTML = '<div class="empty">No hay libros que coincidan.</div>';
+    return;
+  }
+  const grid = document.createElement('div'); grid.className='grid';
+  datos.forEach(b=>{
+    const div = document.createElement('div'); div.className='book';
+    const cover = document.createElement('div'); cover.className='cover';
+    if(b.tipo_mime.includes('pdf')){
+      cover.innerHTML = `<iframe src="descargar.php?id=${b.id_libro}" ></iframe>`;
+    } else {
+      cover.textContent = b.nombre_archivo.split('.').pop().toUpperCase();
+    }
+    div.appendChild(cover);
+
+    const meta = document.createElement('div');
+    meta.className='meta';
+    meta.innerHTML = `<div style="font-weight:700">${b.titulo}</div><div class="small">${b.autor} • ${new Date(b.creado_en).toLocaleDateString()}</div>`;
+    div.appendChild(meta);
+
+    const tags = document.createElement('div'); tags.className='small';
+    tags.textContent = (b.etiquetas||[]).join(', ');
+    div.appendChild(tags);
+
+    const actions = document.createElement('div'); actions.className='actions';
+    const view = document.createElement('button'); view.className='pill'; view.textContent='Visualizar'; view.onclick = ()=> window.open(`descargar.php?id=${b.id_libro}`);
+    const dl = document.createElement('button'); dl.className='pill'; dl.textContent='Descargar'; dl.onclick = ()=> window.location=`descargar.php?id=${b.id_libro}`;
+    const del = document.createElement('button'); del.className='pill'; del.textContent='Eliminar'; del.onclick = async ()=>{
+      if(confirm('¿Eliminar este libro?')){
+        const r = await fetch(`eliminar.php?id=${b.id_libro}`);
+        alert(await r.text());
+        cargarLibros();
+      }
+    };
+    actions.append(view, dl, del);
+    div.append(actions);
+    grid.appendChild(div);
+  });
+  booksContainer.innerHTML='';
+  booksContainer.appendChild(grid);
+}
+
+search.oninput = e=> cargarLibros(e.target.value);
+cargarLibros();
+</script>
+</body>
+</html>
